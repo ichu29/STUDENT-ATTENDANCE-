@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuition Center Attendance</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+  }
+
+  h1 {
+    color: #333;
+    text-align: center;
+    font-size: 1.8rem;
+  }
+
+  .input-group {
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 15px;
+  }
+
+  input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 5px 0 0 5px;
+    border: 1px solid #999;
+    font-size: 1rem;
+  }
+
+  #addStudentBtn {
+    padding: 8px 12px;
+    border-radius: 0 5px 5px 0;
+    border: none;
+    background-color: #2196F3;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 300px;
+  }
+
+  th, td {
+    border: 1px solid #999;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background-color: #4CAF50;
+    color: white;
+  }
+
+  button {
+    padding: 5px 8px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    margin: 2px 1px;
+    font-size: 0.85rem;
+  }
+
+  .present { background-color: #28a745; } /* green */
+  .absent { background-color: #dc3545; }  /* red */
+  .delete { background-color: #6c757d; }  /* grey */
+
+  /* Responsive tweaks */
+  @media (max-width: 480px) {
+    h1 { font-size: 1.5rem; }
+    input, #addStudentBtn { font-size: 0.9rem; padding: 6px; }
+    button { font-size: 0.8rem; padding: 4px 6px; }
+    th, td { padding: 6px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Tuition Center Attendance</h1>
+
+<div class="input-group">
+  <input type="text" id="studentName" placeholder="Enter student name">
+  <button id="addStudentBtn">Add Student</button>
+</div>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Attendance</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="attendanceTable">
+      <!-- Students will appear here -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem('students')) || [];
+
+// Function to render students in the table
+function renderTable() {
+  const table = document.getElementById('attendanceTable');
+  table.innerHTML = '';
+
+  students.forEach((student, index) => {
+    const row = document.createElement('tr');
+
+    // Name
+    const nameCell = document.createElement('td');
+    nameCell.textContent = student.name;
+
+    // Attendance
+    const attendanceCell = document.createElement('td');
+    if (student.status) {
+      attendanceCell.textContent = student.status;
+      attendanceCell.style.fontWeight = 'bold';
+      attendanceCell.style.color = student.status === 'Present' ? '#28a745' : '#dc3545';
+    } else {
+      const presentBtn = document.createElement('button');
+      presentBtn.textContent = 'Present';
+      presentBtn.className = 'present';
+      presentBtn.onclick = () => markAttendance(index, 'Present');
+
+      const absentBtn = document.createElement('button');
+      absentBtn.textContent = 'Absent';
+      absentBtn.className = 'absent';
+      absentBtn.onclick = () => markAttendance(index, 'Absent');
+
+      attendanceCell.appendChild(presentBtn);
+      attendanceCell.appendChild(absentBtn);
+    }
+
+    // Delete
+    const actionCell = document.createElement('td');
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.className = 'delete';
+    deleteBtn.onclick = () => deleteStudent(index);
+    actionCell.appendChild(deleteBtn);
+
+    row.appendChild(nameCell);
+    row.appendChild(attendanceCell);
+    row.appendChild(actionCell);
+
+    table.appendChild(row);
+  });
+}
+
+// Mark attendance
+function markAttendance(index, status) {
+  students[index].status = status;
+  localStorage.setItem('students', JSON.stringify(students));
+  renderTable();
+}
+
+// Add student
+document.getElementById('addStudentBtn').onclick = () => {
+  const nameInput = document.getElementById('studentName');
+  const name = nameInput.value.trim();
+  if (name) {
+    students.push({ name: name, status: '' });
+    localStorage.setItem('students', JSON.stringify(students));
+    nameInput.value = '';
+    renderTable();
+  }
+};
+
+// Delete student
+function deleteStudent(index) {
+  students.splice(index, 1);
+  localStorage.setItem('students', JSON.stringify(students));
+  renderTable();
+}
+
+// Initial render
+renderTable();
+</script>
+
+</body>
+</html>
